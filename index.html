@@ -456,17 +456,39 @@
     <!-- ===================================================================== -->
     <section id="certifications" class="bg-cream text-charcoal py-20 sm:py-28 border-b hairline-dark reveal-section">
       <div class="max-w-6xl mx-auto px-5 sm:px-8">
-        <div class="max-w-2xl mb-14">
-          <p class="text-[11px] uppercase tracking-editorial text-beige font-medium mb-3">06 / CREDENTIALS</p>
-          <h2 id="certifications-title" class="font-serif text-3xl sm:text-5xl font-normal text-espresso leading-tight">
-            Certifications &amp; Professional Development
-          </h2>
-          <p class="mt-4 text-charcoal-muted text-sm sm:text-base">
-            Continuous learning and verified training supporting modern digital workflows.
-          </p>
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <div class="max-w-2xl">
+            <p class="text-[11px] uppercase tracking-editorial text-beige font-medium mb-3">06 / CREDENTIALS</p>
+            <h2 id="certifications-title" class="font-serif text-3xl sm:text-5xl font-normal text-espresso leading-tight">
+              Certifications &amp; Professional Development
+            </h2>
+            <p class="mt-4 text-charcoal-muted text-sm sm:text-base">
+              Continuous learning and verified training supporting modern digital workflows.
+            </p>
+          </div>
+          <div class="inline-flex items-center gap-2 px-4 py-2 bg-ivory border hairline-dark text-[11px] uppercase tracking-wider text-espresso self-start md:self-auto">
+            <span class="w-2 h-2 rounded-full bg-beige"></span>
+            <span>Certificate Gallery &amp; Screenshots</span>
+          </div>
         </div>
 
         <div id="certifications-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+
+        <!-- Pajangan Screenshot / Galeri Sertifikat -->
+        <div class="mt-16 pt-12 border-t hairline-dark space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <p class="text-[11px] uppercase tracking-editorial text-beige font-medium mb-2">CERTIFICATE SCREENSHOT SHOWCASE</p>
+              <h3 class="font-serif text-2xl sm:text-4xl font-normal text-espresso">
+                Certificate Screenshots Display
+              </h3>
+            </div>
+            <p class="text-xs text-charcoal-muted max-w-md">
+              Visual display of uploaded certificate screenshots. Click any card to inspect full details.
+            </p>
+          </div>
+          <div id="cert-screenshots-gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
       </div>
     </section>
 
@@ -991,7 +1013,47 @@ practiceBrands: [
             organization: "ASEAN Digital Academy",
             date: "2026",
             description: "Foundational training in practical AI productivity tools, digital workplace readiness, and structured problem-solving.",
-            imageUrl: "",
+            imageUrl: "sertifikat-ai-career-readiness.png",
+            credentialUrl: ""
+          },
+          {
+            title: "Layanan yang Ditawarkan oleh Asisten Virtual",
+            organization: "MySkill",
+            date: "August 21, 2026",
+            description: "Overview of Virtual Assistant service scopes, client deliverables, and remote operational support.",
+            imageUrl: "sertifikat-va-layanan.png",
+            credentialUrl: ""
+          },
+          {
+            title: "Pengembangan Kemampuan sebagai Asisten Virtual",
+            organization: "MySkill",
+            date: "August 18, 2026",
+            description: "Practical skill development for managing remote tasks, workflows, and Virtual Assistant responsibilities.",
+            imageUrl: "sertifikat-va-kemampuan.png",
+            credentialUrl: ""
+          },
+          {
+            title: "English for Developing a Business",
+            organization: "UC Irvine (via Coursera)",
+            date: "September 24, 2026",
+            description: "Business English communication for workplace collaboration, client correspondence, and operational clarity.",
+            imageUrl: "sertifikat-english-business.png",
+            credentialUrl: ""
+          },
+          {
+            title: "Account Management Introduction",
+            organization: "MySkill",
+            date: "August 12, 2026",
+            description: "Foundations of client account coordination, follow-ups, and maintaining clear communication with stakeholders.",
+            imageUrl: "sertifikat-account-management.png",
+            credentialUrl: ""
+          },
+          {
+            title: "Effective Cross-Cultural Communication",
+            organization: "MySkill",
+            date: "August 7, 2026",
+            description: "Clear, respectful communication across international and remote client teams with different working styles.",
+            imageUrl: "sertifikat-cross-cultural-comm.png",
             credentialUrl: ""
           }
         ]
@@ -1255,6 +1317,34 @@ practiceBrands: [
           </div>
         </article>
       `).join("");
+
+      const certGalleryEl = document.getElementById("cert-screenshots-gallery");
+      if (certGalleryEl) {
+        certGalleryEl.innerHTML = certificationsSection.items.map((cert, idx) => `
+          <figure style="transition-delay: ${idx * 80}ms" class="stagger-card bg-ivory border hairline-dark p-3.5 flex flex-col justify-between group hover:border-espresso/40">
+            <div class="aspect-[16/10] bg-cream border hairline-dark overflow-hidden relative flex items-center justify-center">
+              <img
+                src="${escapeHtml(cert.imageUrl)}"
+                alt="Screenshot Sertifikat — ${escapeHtml(cert.title)}"
+                class="w-full h-full object-contain bg-white group-hover:scale-105 transition-transform duration-500"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+              <div class="hidden flex-col items-center justify-center text-center p-4 space-y-1.5">
+                <span class="text-[10px] uppercase tracking-editorial text-beige font-medium">SS Slot #0${idx + 1}</span>
+                <span class="font-serif text-lg text-espresso">${escapeHtml(cert.title)}</span>
+                <span class="text-[11px] text-charcoal-muted font-mono bg-ivory px-2 py-0.5 border hairline-dark">${escapeHtml(cert.imageUrl)}</span>
+              </div>
+            </div>
+            <figcaption class="pt-3 px-1 flex items-center justify-between gap-2 text-xs">
+              <div class="truncate">
+                <p class="font-medium text-espresso truncate">${escapeHtml(cert.title)}</p>
+                <p class="text-[11px] text-charcoal-muted truncate">${escapeHtml(cert.organization)} &bull; ${escapeHtml(cert.date)}</p>
+              </div>
+              <span class="text-[10px] uppercase tracking-wider text-beige shrink-0">SS #0${idx + 1}</span>
+            </figcaption>
+          </figure>
+        `).join("");
+      }
 
       document.getElementById("contact-title").textContent = contactSection.title;
       document.getElementById("contact-subtitle").textContent = contactSection.supportingText;
