@@ -811,7 +811,9 @@ practiceBrands: [
             title: "Return & Refund Management Dashboard",
             shortDescription: "Structured Notion & spreadsheet dashboard tracking return IDs, return reasons, item conditions, refund resolutions, and return distribution analytics.",
             tools: ["Notion", "Google Sheets", "Return Analytics"],
-            previewImages: [],
+            previewImages: [
+              { src: "porto-return-dashboard.png", alt: "E-Commerce Return & Refund Dashboard Spreadsheet Preview", caption: "E-Commerce Return & Refund Dashboard Preview" }
+            ],
             notionLinks: [
               {
                 label: "Return & Refund Dashboard",
@@ -837,12 +839,19 @@ practiceBrands: [
             ],
             mockupType: "returns",
             returnRows: [
-              { returnId: "#RET-2001", orderId: "#VA-1004", customer: "Sarah Jenkins", reason: "Defective/Damaged", condition: "Damaged", action: "Replacement/Exchange", amount: "$30.00" },
-              { returnId: "#RET-2002", orderId: "#VA-1008", customer: "Michael Chen", reason: "Wrong Size", condition: "Unopened", action: "Store Credit", amount: "$45.00" },
-              { returnId: "#RET-2003", orderId: "#VA-1012", customer: "Amanda Vance", reason: "Wrong Item Sent", condition: "Unopened", action: "Full Refund", amount: "$120.00" },
-              { returnId: "#RET-2004", orderId: "#VA-1015", customer: "David Miller", reason: "Changed Mind", condition: "Opened - Good", action: "Full Refund", amount: "$85.00" },
-              { returnId: "#RET-2005", orderId: "#VA-1019", customer: "Jessica Taylor", reason: "Defective/Damaged", condition: "Damaged", action: "Full Refund", amount: "$30.00" }
-            ]
+              { returnId: "#RET-2001", orderId: "#VA-1004", customer: "Sarah Jenkins (sarah.j@gmail.com)", reason: "Defective/Damaged", condition: "Damaged", action: "Replacement/Exchange", tracking: "9823410521", amount: "$0,00", returnStatus: "Approved" },
+              { returnId: "#RET-2002", orderId: "#VA-1008", customer: "Michael Chen (mchen99@yahoo.com)", reason: "Wrong Size", condition: "Unopened", action: "Store Credit", tracking: "940011120200", amount: "$45,00", returnStatus: "Item Received" },
+              { returnId: "#RET-2003", orderId: "#VA-1012", customer: "Amanda Vance (avance@outlook.com)", reason: "Wrong Item Sent", condition: "Unopened", action: "Full Refund", tracking: "7812390123", amount: "$120,00", returnStatus: "Refunded/Completed" },
+              { returnId: "#RET-2004", orderId: "#VA-1015", customer: "David Miller (dmiller@gmail.com)", reason: "Changed Mind", condition: "Opened - Good", action: "Full Refund", tracking: "920011145600", amount: "$85,00", returnStatus: "Inspected" },
+              { returnId: "#RET-2005", orderId: "#VA-1019", customer: "Jessica Taylor (jtaylor@fox.com)", reason: "Defective/Damaged", condition: "Damaged", action: "Full Refund", tracking: "940011129988", amount: "$60,00", returnStatus: "Requested" }
+            ],
+            returnSummary: [
+              { reason: "Changed Mind", count: 1, refundSum: "$85,00" },
+              { reason: "Defective/Damaged", count: 2, refundSum: "$60,00" },
+              { reason: "Wrong Item Sent", count: 1, refundSum: "$120,00" },
+              { reason: "Wrong Size", count: 1, refundSum: "$45,00" }
+            ],
+            returnGrandTotal: { count: 5, refundSum: "$310,00" }
           },
           {
             id: "customer-support-sop",
@@ -1529,46 +1538,93 @@ practiceBrands: [
         `;
       } else if (project.mockupType === "returns" && project.returnRows) {
         mockupHtml = `
-          <div class="space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b hairline-dark pb-3">
-              <h4 class="font-serif text-2xl text-espresso">Return &amp; Refund Dashboard Log (Fictional Records)</h4>
-              <span class="text-xs text-charcoal-muted">Total Summary: 5 Cases &bull; $310.00 Refunded/Credited</span>
+          <div class="space-y-6">
+            <div class="space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b hairline-dark pb-3">
+                <h4 class="font-serif text-2xl text-espresso">Return &amp; Refund Dashboard Log (E-Commerce Return &amp; Refund Dashboard)</h4>
+                <span class="text-xs text-charcoal-muted">Grand Total: ${escapeHtml(project.returnGrandTotal ? project.returnGrandTotal.count : 5)} Cases &bull; ${escapeHtml(project.returnGrandTotal ? project.returnGrandTotal.refundSum : "$310,00")}</span>
+              </div>
+              <div class="overflow-x-auto border hairline-dark bg-white">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-espresso text-ivory text-[11px] uppercase tracking-wider">
+                      <th class="py-3 px-4">Return ID</th>
+                      <th class="py-3 px-4">Original Order ID</th>
+                      <th class="py-3 px-4">Customer Name &amp; Email</th>
+                      <th class="py-3 px-4">Return Reason</th>
+                      <th class="py-3 px-4">Item Condition</th>
+                      <th class="py-3 px-4">Action Requested</th>
+                      <th class="py-3 px-4">Return Tracking Number</th>
+                      <th class="py-3 px-4">Refund Amount</th>
+                      <th class="py-3 px-4">Return Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-espresso/10">
+                    ${project.returnRows.map(row => {
+                      const badgeClass = row.action === "Full Refund"
+                        ? "bg-rose-50 text-rose-800 border-rose-200"
+                        : row.action === "Store Credit"
+                          ? "bg-purple-50 text-purple-800 border-purple-200"
+                          : "bg-amber-50 text-amber-800 border-amber-200";
+                      const statusClass = row.returnStatus === "Approved" || row.returnStatus === "Refunded/Completed"
+                        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                        : row.returnStatus === "Item Received"
+                          ? "bg-sky-50 text-sky-800 border-sky-200"
+                          : row.returnStatus === "Inspected"
+                            ? "bg-amber-50 text-amber-800 border-amber-200"
+                            : "bg-rose-50 text-rose-800 border-rose-200";
+                      return `
+                        <tr class="hover:bg-cream/60">
+                          <td class="py-3 px-4 font-mono text-xs font-medium text-espresso">${escapeHtml(row.returnId)}</td>
+                          <td class="py-3 px-4 font-mono text-xs text-charcoal-muted">${escapeHtml(row.orderId)}</td>
+                          <td class="py-3 px-4 font-medium text-charcoal whitespace-nowrap">${escapeHtml(row.customer)}</td>
+                          <td class="py-3 px-4 text-charcoal-muted">${escapeHtml(row.reason)}</td>
+                          <td class="py-3 px-4 text-charcoal-muted">${escapeHtml(row.condition)}</td>
+                          <td class="py-3 px-4">
+                            <span class="inline-block px-2.5 py-0.5 text-[11px] border ${badgeClass}">${escapeHtml(row.action)}</span>
+                          </td>
+                          <td class="py-3 px-4 font-mono text-xs text-charcoal-muted">${escapeHtml(row.tracking || "")}</td>
+                          <td class="py-3 px-4 font-medium text-espresso">${escapeHtml(row.amount)}</td>
+                          <td class="py-3 px-4">
+                            <span class="inline-block px-2.5 py-0.5 text-[11px] border ${statusClass}">${escapeHtml(row.returnStatus || "")}</span>
+                          </td>
+                        </tr>
+                      `;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <div class="overflow-x-auto border hairline-dark bg-white">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr class="bg-espresso text-ivory text-[11px] uppercase tracking-wider">
-                    <th class="py-3 px-4">Return ID</th>
-                    <th class="py-3 px-4">Order ID</th>
-                    <th class="py-3 px-4">Customer</th>
-                    <th class="py-3 px-4">Return Reason</th>
-                    <th class="py-3 px-4">Item Condition</th>
-                    <th class="py-3 px-4">Action</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-espresso/10">
-                  ${project.returnRows.map(row => {
-                    const badgeClass = row.action === "Full Refund"
-                      ? "bg-rose-50 text-rose-800 border-rose-200"
-                      : row.action === "Store Credit"
-                        ? "bg-purple-50 text-purple-800 border-purple-200"
-                        : "bg-amber-50 text-amber-800 border-amber-200";
-                    return `
-                      <tr class="hover:bg-cream/60">
-                        <td class="py-3 px-4 font-mono text-xs font-medium text-espresso">${escapeHtml(row.returnId)}</td>
-                        <td class="py-3 px-4 font-mono text-xs text-charcoal-muted">${escapeHtml(row.orderId)}</td>
-                        <td class="py-3 px-4 font-medium text-charcoal">${escapeHtml(row.customer)}</td>
-                        <td class="py-3 px-4 text-charcoal-muted">${escapeHtml(row.reason)}</td>
-                        <td class="py-3 px-4 text-charcoal-muted">${escapeHtml(row.condition)}</td>
-                        <td class="py-3 px-4">
-                          <span class="inline-block px-2.5 py-0.5 text-[11px] border ${badgeClass}">${escapeHtml(row.action)}</span>
-                        </td>
+            ${Array.isArray(project.returnSummary) && project.returnSummary.length > 0 ? `
+              <div class="space-y-3">
+                <h5 class="font-serif text-xl text-espresso">Product Return Analysis &amp; Summary</h5>
+                <div class="overflow-x-auto border hairline-dark bg-white max-w-xl">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr class="bg-espresso text-ivory text-[11px] uppercase tracking-wider">
+                        <th class="py-2.5 px-4">Return Reason</th>
+                        <th class="py-2.5 px-4">COUNTA of Return ID</th>
+                        <th class="py-2.5 px-4">SUM of Refund Amount</th>
                       </tr>
-                    `;
-                  }).join("")}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody class="divide-y divide-espresso/10">
+                      ${project.returnSummary.map(s => `
+                        <tr class="hover:bg-cream/60">
+                          <td class="py-2.5 px-4 text-charcoal">${escapeHtml(s.reason)}</td>
+                          <td class="py-2.5 px-4 font-medium text-charcoal">${escapeHtml(s.count)}</td>
+                          <td class="py-2.5 px-4 text-espresso">${escapeHtml(s.refundSum)}</td>
+                        </tr>
+                      `).join("")}
+                      <tr class="bg-ivory font-semibold text-espresso">
+                        <td class="py-2.5 px-4">Grand Total</td>
+                        <td class="py-2.5 px-4">${escapeHtml(project.returnGrandTotal ? project.returnGrandTotal.count : 5)}</td>
+                        <td class="py-2.5 px-4">${escapeHtml(project.returnGrandTotal ? project.returnGrandTotal.refundSum : "$310,00")}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ""}
           </div>
         `;
       } else if (project.mockupType === "sop" && project.sopScenarios) {
