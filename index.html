@@ -1342,16 +1342,16 @@ number: "PROJECT 03",
         <div class="my-2 border border-ivory/15 bg-espresso-deep/90 p-3.5 space-y-2 group-hover:border-beige/50 transition-colors">
           <div class="flex items-center justify-between text-[10px] text-ivory/60 border-b border-ivory/10 pb-1.5">
             <span>NOTION &bull; LOGISTICS</span>
-            <span class="text-beige">Fulfillment Log</span>
+            <span class="text-beige">3 Orders &bull; $131.00</span>
           </div>
           <div class="space-y-1.5 text-[10px]">
             <div class="flex justify-between text-ivory/80">
-              <span>#ORD-1041</span>
+              <span>#VA-1001 &bull; Sarah Jenkins</span>
               <span class="text-emerald-300">Delivered</span>
             </div>
             <div class="flex justify-between text-ivory/80">
-              <span>#ORD-1042</span>
-              <span class="text-beige">Shipped</span>
+              <span>#VA-1002 &bull; Michael Chen</span>
+              <span class="text-sky-300">In Transit</span>
             </div>
           </div>
         </div>
@@ -1482,39 +1482,41 @@ number: "PROJECT 03",
           <div class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b hairline-dark pb-3">
               <h4 class="font-serif text-2xl text-espresso">Order &amp; Logistics Preview (Dummy Records)</h4>
-              <span class="text-xs text-charcoal-muted">Package Tracking &amp; Logistics Dashboard</span>
+              <span class="text-xs text-charcoal-muted">Total Summary: 3 Orders &bull; $131.00</span>
             </div>
             <div class="overflow-x-auto border hairline-dark bg-white">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr class="bg-espresso text-ivory text-[11px] uppercase tracking-wider">
                     <th class="py-3 px-4">Order ID</th>
-                    <th class="py-3 px-4">Order Date</th>
+                    <th class="py-3 px-4">Customer Name</th>
                     <th class="py-3 px-4">Product Name</th>
-                    <th class="py-3 px-4">SKU</th>
-                    <th class="py-3 px-4">Qty</th>
+                    <th class="py-3 px-4">QTY</th>
+                    <th class="py-3 px-4">Total Price</th>
+                    <th class="py-3 px-4">Carrier</th>
+                    <th class="py-3 px-4">Tracking Number</th>
                     <th class="py-3 px-4">Status</th>
-                    <th class="py-3 px-4">Tracking Info</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-espresso/10">
                   ${project.orderRows.map(row => {
                     const badgeClass = row.status === "Delivered"
                       ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                      : row.status === "Shipped"
+                      : (row.status === "In Transit" || row.status === "Shipped")
                         ? "bg-sky-50 text-sky-800 border-sky-200"
                         : "bg-amber-50 text-amber-800 border-amber-200";
                     return `
                       <tr class="hover:bg-cream/60">
                         <td class="py-3 px-4 font-mono text-xs font-medium text-espresso">${escapeHtml(row.orderId)}</td>
-                        <td class="py-3 px-4 text-charcoal-muted">${escapeHtml(row.date)}</td>
-                        <td class="py-3 px-4 font-medium text-charcoal">${escapeHtml(row.item)}</td>
-                        <td class="py-3 px-4 font-mono text-xs text-charcoal-muted">${escapeHtml(row.sku)}</td>
+                        <td class="py-3 px-4 font-medium text-charcoal">${escapeHtml(row.customer)}</td>
+                        <td class="py-3 px-4 text-charcoal">${escapeHtml(row.item)}</td>
                         <td class="py-3 px-4">${escapeHtml(row.qty)}</td>
+                        <td class="py-3 px-4 font-medium text-espresso">${escapeHtml(row.totalPrice)}</td>
+                        <td class="py-3 px-4 text-charcoal-muted">${escapeHtml(row.carrier)}</td>
+                        <td class="py-3 px-4 font-mono text-xs text-charcoal-muted">${escapeHtml(row.tracking)}</td>
                         <td class="py-3 px-4">
                           <span class="inline-block px-2.5 py-0.5 text-[11px] border ${badgeClass}">${escapeHtml(row.status)}</span>
                         </td>
-                        <td class="py-3 px-4 text-xs text-charcoal-muted">${escapeHtml(row.tracking)}</td>
                       </tr>
                     `;
                   }).join("")}
