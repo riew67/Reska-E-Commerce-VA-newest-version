@@ -558,6 +558,59 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- CERTIFICATE LIGHTBOX MODAL                                            -->
+  <!-- ===================================================================== -->
+  <div id="cert-lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title" class="fixed inset-0 z-50 hidden overflow-y-auto bg-espresso/90 backdrop-blur-sm p-3 sm:p-6 md:p-10">
+    <div id="cert-lightbox-box" class="max-w-4xl mx-auto bg-cream text-charcoal border border-beige/40 shadow-2xl overflow-hidden my-4">
+      <div class="bg-espresso text-ivory px-5 sm:px-8 py-4 flex items-center justify-between border-b hairline-light">
+        <button id="close-cert-modal-top" type="button" class="inline-flex items-center gap-2 text-xs uppercase tracking-editorial text-beige hover:text-ivory transition-colors group">
+          <span class="group-hover:-translate-x-1.5 transition-transform">&larr;</span>
+          <span>Back to Certificates</span>
+        </button>
+        <span id="cert-modal-counter" class="text-[10px] uppercase tracking-editorial px-3 py-1 border border-beige/40 text-beige">
+          SS #01 / 06
+        </span>
+      </div>
+
+      <div class="p-5 sm:p-8 space-y-6">
+        <div class="bg-white border hairline-dark p-3 sm:p-5 flex items-center justify-center">
+          <img
+            id="cert-modal-image"
+            src=""
+            alt="Certificate Full Preview"
+            class="max-h-[70vh] w-auto max-w-full object-contain"
+          />
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pt-2 border-t hairline-dark">
+          <div class="space-y-1.5">
+            <p id="cert-modal-org" class="text-xs uppercase tracking-wider text-beige font-medium"></p>
+            <h3 id="cert-modal-title" class="font-serif text-2xl sm:text-3xl text-espresso font-normal"></h3>
+            <p id="cert-modal-desc" class="text-sm text-charcoal-muted leading-relaxed pt-1"></p>
+          </div>
+          <div class="shrink-0 text-xs text-charcoal-muted bg-ivory px-3.5 py-2 border hairline-dark">
+            Completed: <span id="cert-modal-date" class="text-espresso font-medium"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-ivory px-5 sm:px-8 py-4 border-t hairline-dark flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button id="cert-prev-btn" type="button" class="btn-editorial px-4 py-2.5 border hairline-dark bg-cream text-espresso text-xs uppercase tracking-wider hover:bg-espresso hover:text-ivory">
+            &larr; Prev
+          </button>
+          <button id="cert-next-btn" type="button" class="btn-editorial px-4 py-2.5 border hairline-dark bg-cream text-espresso text-xs uppercase tracking-wider hover:bg-espresso hover:text-ivory">
+            Next &rarr;
+          </button>
+        </div>
+        <button id="close-cert-modal-bottom" type="button" class="btn-editorial px-5 py-2.5 bg-espresso text-ivory text-xs uppercase tracking-editorial hover:bg-beige hover:text-espresso">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Notification Toast -->
   <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden bg-espresso text-ivory border border-beige px-5 py-3 shadow-lg text-xs tracking-wide transition-all">
     <span id="toast-message">Updated successfully.</span>
@@ -1287,11 +1340,11 @@ practiceBrands: [
 
       document.getElementById("certifications-title").textContent = certificationsSection.title;
       document.getElementById("certifications-grid").innerHTML = certificationsSection.items.map((cert, idx) => `
-        <article style="transition-delay: ${idx * 110}ms" class="stagger-card bg-ivory border hairline-dark p-7 flex flex-col justify-between">
+        <article onclick="openCertLightbox(${idx})" style="transition-delay: ${idx * 110}ms" class="stagger-card cursor-pointer bg-ivory border hairline-dark p-7 flex flex-col justify-between group hover:border-espresso/40">
           <div class="space-y-4">
             ${cert.imageUrl ? `
-              <div class="aspect-[16/10] bg-cream border hairline-dark overflow-hidden">
-                <img src="${escapeHtml(cert.imageUrl)}" alt="${escapeHtml(cert.title)}" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'" />
+              <div class="aspect-[16/10] bg-cream border hairline-dark overflow-hidden relative">
+                <img src="${escapeHtml(cert.imageUrl)}" alt="${escapeHtml(cert.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.parentElement.style.display='none'" />
               </div>
             ` : `
               <div class="p-4 bg-cream border hairline-dark flex items-center justify-between">
@@ -1301,18 +1354,18 @@ practiceBrands: [
             `}
             <div>
               <p class="text-xs uppercase tracking-wider text-charcoal-muted">${escapeHtml(cert.organization)}</p>
-              <h3 class="font-serif text-2xl text-espresso mt-1">${escapeHtml(cert.title)}</h3>
+              <h3 class="font-serif text-2xl text-espresso mt-1 group-hover:text-beige transition-colors">${escapeHtml(cert.title)}</h3>
             </div>
             ${cert.description ? `<p class="text-sm text-charcoal-muted leading-relaxed">${escapeHtml(cert.description)}</p>` : ""}
           </div>
           <div class="pt-6 mt-6 border-t hairline-dark flex items-center justify-between">
             <span class="text-xs text-charcoal-muted">Completed: ${escapeHtml(cert.date)}</span>
             ${cert.credentialUrl ? `
-              <a href="${escapeHtml(cert.credentialUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs uppercase tracking-editorial text-espresso hover:text-beige font-medium underline underline-offset-4">
+              <a href="${escapeHtml(cert.credentialUrl)}" onclick="event.stopPropagation()" target="_blank" rel="noopener noreferrer" class="text-xs uppercase tracking-editorial text-espresso hover:text-beige font-medium underline underline-offset-4">
                 View Certificate &rarr;
               </a>
             ` : `
-              <span class="text-[11px] uppercase tracking-wider text-charcoal-muted/70">Credential Recorded</span>
+              <span class="text-[11px] uppercase tracking-wider text-espresso group-hover:text-beige transition-colors">Inspect &rarr;</span>
             `}
           </div>
         </article>
@@ -1321,7 +1374,14 @@ practiceBrands: [
       const certGalleryEl = document.getElementById("cert-screenshots-gallery");
       if (certGalleryEl) {
         certGalleryEl.innerHTML = certificationsSection.items.map((cert, idx) => `
-          <figure style="transition-delay: ${idx * 80}ms" class="stagger-card bg-ivory border hairline-dark p-3.5 flex flex-col justify-between group hover:border-espresso/40">
+          <figure
+            role="button"
+            tabindex="0"
+            onclick="openCertLightbox(${idx})"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCertLightbox(${idx});}"
+            style="transition-delay: ${idx * 80}ms"
+            class="stagger-card cursor-pointer bg-ivory border hairline-dark p-3.5 flex flex-col justify-between group hover:border-espresso/50 focus:outline-none focus:ring-2 focus:ring-beige"
+          >
             <div class="aspect-[16/10] bg-cream border hairline-dark overflow-hidden relative flex items-center justify-center">
               <img
                 src="${escapeHtml(cert.imageUrl)}"
@@ -1334,10 +1394,13 @@ practiceBrands: [
                 <span class="font-serif text-lg text-espresso">${escapeHtml(cert.title)}</span>
                 <span class="text-[11px] text-charcoal-muted font-mono bg-ivory px-2 py-0.5 border hairline-dark">${escapeHtml(cert.imageUrl)}</span>
               </div>
+              <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute bottom-2 right-2 bg-espresso/90 text-ivory text-[10px] uppercase tracking-wider px-2.5 py-1 border border-beige/40">
+                Tap to Zoom
+              </span>
             </div>
             <figcaption class="pt-3 px-1 flex items-center justify-between gap-2 text-xs">
               <div class="truncate">
-                <p class="font-medium text-espresso truncate">${escapeHtml(cert.title)}</p>
+                <p class="font-medium text-espresso truncate group-hover:text-beige transition-colors">${escapeHtml(cert.title)}</p>
                 <p class="text-[11px] text-charcoal-muted truncate">${escapeHtml(cert.organization)} &bull; ${escapeHtml(cert.date)}</p>
               </div>
               <span class="text-[10px] uppercase tracking-wider text-beige shrink-0">SS #0${idx + 1}</span>
@@ -1817,6 +1880,39 @@ practiceBrands: [
       document.body.style.overflow = "";
     }
 
+    let currentCertIndex = 0;
+
+    function openCertLightbox(index) {
+      const items = portfolioData.certificationsSection.items;
+      if (!items || items.length === 0) return;
+      currentCertIndex = ((index % items.length) + items.length) % items.length;
+      const cert = items[currentCertIndex];
+
+      document.getElementById("cert-modal-counter").textContent = `SS #0${currentCertIndex + 1} / 0${items.length}`;
+      const imgEl = document.getElementById("cert-modal-image");
+      imgEl.src = cert.imageUrl || "";
+      imgEl.alt = cert.title;
+
+      document.getElementById("cert-modal-org").textContent = cert.organization;
+      document.getElementById("cert-modal-title").textContent = cert.title;
+      document.getElementById("cert-modal-desc").textContent = cert.description || "";
+      document.getElementById("cert-modal-date").textContent = cert.date;
+
+      const modal = document.getElementById("cert-lightbox-modal");
+      const box = document.getElementById("cert-lightbox-box");
+      modal.classList.remove("hidden");
+      box.classList.remove("modal-animate-in");
+      void box.offsetWidth;
+      box.classList.add("modal-animate-in");
+      modal.scrollTop = 0;
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCertLightbox() {
+      document.getElementById("cert-lightbox-modal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       renderPortfolio();
 
@@ -1896,9 +1992,24 @@ practiceBrands: [
         document.body.removeChild(tempInput);
       });
 
+      document.getElementById("close-cert-modal-top").addEventListener("click", closeCertLightbox);
+      document.getElementById("close-cert-modal-bottom").addEventListener("click", closeCertLightbox);
+      document.getElementById("cert-prev-btn").addEventListener("click", () => openCertLightbox(currentCertIndex - 1));
+      document.getElementById("cert-next-btn").addEventListener("click", () => openCertLightbox(currentCertIndex + 1));
+      document.getElementById("cert-lightbox-modal").addEventListener("click", e => {
+        if (e.target.id === "cert-lightbox-modal") closeCertLightbox();
+      });
+
       document.addEventListener("keydown", e => {
+        const certModal = document.getElementById("cert-lightbox-modal");
+        const isCertOpen = certModal && !certModal.classList.contains("hidden");
         if (e.key === "Escape") {
           closeCaseStudy();
+          closeCertLightbox();
+        } else if (isCertOpen && e.key === "ArrowLeft") {
+          openCertLightbox(currentCertIndex - 1);
+        } else if (isCertOpen && e.key === "ArrowRight") {
+          openCertLightbox(currentCertIndex + 1);
         }
       });
     });
